@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>BarotraumaMcp.Core.Tests</AssemblyName>
+    <RootNamespace>BarotraumaMcp.Core.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BarotraumaMcp.Core\BarotraumaMcp.Core.csproj" />
+  </ItemGroup>
+</Project>

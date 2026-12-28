@@ -1,0 +1,28 @@
+# Build & packaging outputs
+bin/
+obj/
+artifacts/
+
+# Local machine build configuration (copy from LocalPaths.props.example)
+LocalPaths.props
+
+# Runtime outputs
+screenshots/
+
+# IDE & editor files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak

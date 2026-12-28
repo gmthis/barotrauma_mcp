@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  core-tests:
+    name: Build & Test Core (.NET 8)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build BarotraumaMcp.Core
+        run: dotnet build src/BarotraumaMcp.Core/BarotraumaMcp.Core.csproj -c Release
+
+      - name: Run BarotraumaMcp.Core.Tests
+        run: dotnet run --project tests/BarotraumaMcp.Core.Tests/BarotraumaMcp.Core.Tests.csproj -c Release

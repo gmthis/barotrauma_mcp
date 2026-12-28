@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>BarotraumaMcp.Core</AssemblyName>
+    <RootNamespace>BarotraumaMcp.Core</RootNamespace>
+    <Version>0.2.0</Version>
+    <Description>Pure .NET 8 MCP Streamable HTTP server core for Barotrauma MCP mod.</Description>
+  </PropertyGroup>
+</Project>

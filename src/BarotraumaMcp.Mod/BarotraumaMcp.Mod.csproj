@@ -1,0 +1,115 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\LocalPaths.props" Condition="Exists('..\..\LocalPaths.props')" />
+  <Import Project="..\..\LocalPaths.props.example" Condition="!Exists('..\..\LocalPaths.props')" />
+
+  <PropertyGroup>
+    <AssemblyName>BarotraumaMcp.Mod</AssemblyName>
+    <RootNamespace>BarotraumaMcp.Mod</RootNamespace>
+    <Version>0.2.0</Version>
+    <AssemblyVersion>0.2.0.0</AssemblyVersion>
+    <FileVersion>0.2.0.0</FileVersion>
+    <Company>BarotraumaMcp</Company>
+    <Authors>BarotraumaMcp</Authors>
+    <Product>Barotrauma MCP Server</Product>
+    <Description>Native Barotrauma 1.15 client plugin hosting an embedded MCP Streamable HTTP server for the Submarine Editor.</Description>
+    <DefineConstants>$(DefineConstants);CLIENT;WINDOWS</DefineConstants>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+    <PublicizedDir>$(MSBuildThisFileDirectory)obj\Publicized</PublicizedDir>
+    <PublicizerProject>$(MSBuildThisFileDirectory)..\..\tools\BarotraumaPublicizer\BarotraumaPublicizer.csproj</PublicizerProject>
+    <PublicizerDll>$(MSBuildThisFileDirectory)..\..\tools\BarotraumaPublicizer\bin\$(Configuration)\net8.0\BarotraumaPublicizer.dll</PublicizerDll>
+    <ModStageDir>$(MSBuildThisFileDirectory)..\..\artifacts\BarotraumaMcp</ModStageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Required by Barotrauma 1.15 native PluginLoader.TryLoadPlugin -->
+    <AssemblyMetadata Include="GameVersion" Value="1.15.40.0" />
+    <AssemblyMetadata Include="RepositoryUrl" Value="https://github.com/gmthis/barotrauma_mcp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BarotraumaMcp.Core\BarotraumaMcp.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Barotrauma">
+      <HintPath>$(PublicizedDir)\Barotrauma.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BarotraumaCore">
+      <HintPath>$(PublicizedDir)\BarotraumaCore.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="MonoGame.Framework.Windows.NetStandard">
+      <HintPath>$(BarotraumaInstallDir)\MonoGame.Framework.Windows.NetStandard.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="XNATypes">
+      <HintPath>$(BarotraumaInstallDir)\XNATypes.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Farseer.NetStandard">
+      <HintPath>$(BarotraumaInstallDir)\Farseer.NetStandard.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Collections.Immutable">
+      <HintPath>$(BarotraumaInstallDir)\System.Collections.Immutable.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="EnsurePublicizedBarotrauma"
+          BeforeTargets="ResolveAssemblyReferences"
+          Inputs="$(BarotraumaInstallDir)\Barotrauma.dll;$(BarotraumaInstallDir)\BarotraumaCore.dll;$(MSBuildThisFileDirectory)..\..\tools\BarotraumaPublicizer\Program.cs"
+          Outputs="$(PublicizedDir)\Barotrauma.dll;$(PublicizedDir)\BarotraumaCore.dll">
+    <MSBuild Projects="$(PublicizerProject)"
+             Targets="Build"
+             Properties="Configuration=$(Configuration)" />
+    <Exec Command="dotnet &quot;$(PublicizerDll)&quot; &quot;$(BarotraumaInstallDir)&quot; &quot;$(PublicizedDir)&quot;" />
+  </Target>
+
+  <Target Name="StageAndDeployMod" AfterTargets="Build">
+    <PropertyGroup>
+      <_StageBinDir>$(ModStageDir)\Windows\Client</_StageBinDir>
+      <_DeployBinDir>$(ModDeployDir)\Windows\Client</_DeployBinDir>
+      <_ManifestDir>$(MSBuildThisFileDirectory)..\..\ModPackage</_ManifestDir>
+    </PropertyGroup>
+
+    <MakeDir Directories="$(_StageBinDir)" />
+    <Copy SourceFiles="$(_ManifestDir)\filelist.xml;$(_ManifestDir)\PluginInfo.xml;$(_ManifestDir)\mcp_config.json"
+          DestinationFolder="$(ModStageDir)"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetDir)BarotraumaMcp.Core.dll;$(TargetDir)BarotraumaMcp.Mod.dll;$(TargetDir)BarotraumaMcp.Mod.deps.json"
+          DestinationFolder="$(_StageBinDir)"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetDir)BarotraumaMcp.Core.pdb;$(TargetDir)BarotraumaMcp.Mod.pdb"
+          DestinationFolder="$(_StageBinDir)"
+          Condition="Exists('$(TargetDir)BarotraumaMcp.Mod.pdb')"
+          SkipUnchangedFiles="true" />
+
+    <Message Importance="high" Text="[BarotraumaMcp] Staged native plugin package to: $(ModStageDir)" />
+
+    <MakeDir Directories="$(_DeployBinDir)"
+             Condition="'$(AutoDeployMod)' == 'true' And Exists('$(BarotraumaInstallDir)')" />
+    <Copy SourceFiles="$(_ManifestDir)\filelist.xml;$(_ManifestDir)\PluginInfo.xml"
+          DestinationFolder="$(ModDeployDir)"
+          SkipUnchangedFiles="true"
+          Condition="'$(AutoDeployMod)' == 'true' And Exists('$(BarotraumaInstallDir)')" />
+    <Copy SourceFiles="$(_ManifestDir)\mcp_config.json"
+          DestinationFolder="$(ModDeployDir)"
+          Condition="'$(AutoDeployMod)' == 'true' And Exists('$(BarotraumaInstallDir)') And !Exists('$(ModDeployDir)\mcp_config.json')" />
+    <Copy SourceFiles="$(TargetDir)BarotraumaMcp.Core.dll;$(TargetDir)BarotraumaMcp.Mod.dll;$(TargetDir)BarotraumaMcp.Mod.deps.json"
+          DestinationFolder="$(_DeployBinDir)"
+          SkipUnchangedFiles="true"
+          Condition="'$(AutoDeployMod)' == 'true' And Exists('$(BarotraumaInstallDir)')" />
+    <Copy SourceFiles="$(TargetDir)BarotraumaMcp.Core.pdb;$(TargetDir)BarotraumaMcp.Mod.pdb"
+          DestinationFolder="$(_DeployBinDir)"
+          Condition="'$(AutoDeployMod)' == 'true' And Exists('$(BarotraumaInstallDir)') And Exists('$(TargetDir)BarotraumaMcp.Mod.pdb')"
+          SkipUnchangedFiles="true" />
+
+    <Message Importance="high"
+             Text="[BarotraumaMcp] Deployed native plugin package to: $(ModDeployDir)"
+             Condition="'$(AutoDeployMod)' == 'true' And Exists('$(BarotraumaInstallDir)')" />
+  </Target>
+</Project>

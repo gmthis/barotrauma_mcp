@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <!-- Path to your local Barotrauma (1.15+) installation directory -->
+    <BarotraumaInstallDir>C:\Program Files (x86)\Steam\steamapps\common\Barotrauma</BarotraumaInstallDir>
+    <!-- Target directory under LocalMods for automatic deployment -->
+    <ModDeployDir>$(BarotraumaInstallDir)\LocalMods\BarotraumaMcp</ModDeployDir>
+    <!-- Automatically copy built plugin package to ModDeployDir after build -->
+    <AutoDeployMod>true</AutoDeployMod>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,12 @@
+{
+  "host": "127.0.0.1",
+  "port": 27016,
+  "endpointPath": "/mcp",
+  "autoStart": true,
+  "mainThreadTimeoutMs": 5000,
+  "defaultHiddenInGame": false,
+  "undoHistoryLimit": 50,
+  "mapCoordinatesToOrigin": true,
+  "coordinateOriginX": 50000,
+  "coordinateOriginY": 15000
+}
